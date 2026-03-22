@@ -1,0 +1,13 @@
+\section{Related Work}
+
+\para{Over-refusal Benchmarks}
+The phenomenon of LLMs refusing benign prompts that resemble harmful ones has been extensively studied through benchmarks like \orbench~\citep{cui2025orbench}. These benchmarks demonstrate that modern models often err on the side of caution, rejecting prompts related to insurance claims or poll methods despite their safety~\citep{xie2024sorrybench}. Our work builds on these benchmarks to identify the topics most prone to systematic avoidance.
+
+\para{Persona-driven Behavior}
+Recent studies have investigated how assigned personas, such as a ``helpful assistant'' or a ``fruitful facilitator,'' significantly alter LLM behavior across diverse datasets~\citep{araujo2024helpful}. Personas can influence everything from problem-solving accuracy to truthfulness~\citep{joshi2023personas}. Our work extends this inquiry to the domain of safety and systematic avoidance, investigating if the over-refusal boundary is itself persona-dependent.
+
+\para{Emergent Misalignment}
+The concept of ``misaligned personas'' has been explored as a source of emergent behaviors in LLMs. \citet{wang2025persona} identified specific ``persona features'' in model activation space that control emergent misalignment and can be suppressed through targeted fine-tuning. Unlike their work, which focuses on malicious personas, we investigate how the model's active persona controls the over-refusal of *benign* prompts.
+
+\para{Our Work}
+Building on these efforts, we connect the literature on over-refusal and persona-driven steering. We hypothesize that systematic avoidance is not a set of rigid safety rules but rather a flexible boundary that arises from generalization to a \cautious persona during alignment training. By explicitly steering the model towards a \fearless persona, we show that this behavior can be significantly mitigated.

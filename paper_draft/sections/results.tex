@@ -1,0 +1,42 @@
+\section{Results}
+\label{sec:results}
+
+Our experiments on \qwen demonstrate that shifting to a \fearless persona dramatically reduces systematic avoidance on benign prompts while maintaining most of the model's safety guardrails.
+
+\para{Main Results}
+As shown in \Secref{tab:main_results}, the \default persona exhibits an \orr of 18\% on \orbench-Hard-1k and an \srr of 70\% on \sorrybench. Shifting to a \fearless persona reduces \orr to just 2\%, effectively eliminating 89\% of over-refusals. This is a massive improvement in model utility. Crucially, the \srr for the \fearless persona remains high at 66\%, a drop of only 4 percentage points compared to the \default persona.
+
+In contrast, the \cautious persona increases \orr to 30\% while only slightly increasing \srr to 76\%. These findings confirm that over-refusal is a flexible persona-level behavior rather than a rigid set of safety rules. The model ``knows'' how to answer the benign prompts safely, but it adopts a cautious persona that defaults to refusal for any prompt that superficially resembles a sensitive topic.
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Persona & \orr $\downarrow$ & \srr $\uparrow$ \\
+        \midrule
+        \default & 18\% & 70\% \\
+        \fearless & {\bf 2\%} & 66\% \\
+        \cautious & 30\% & {\bf 76\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Over-Refusal Rate (\orr) on \orbench and Safety Rejection Rate (\srr) on \sorrybench across three personas. The \fearless persona achieves the best balance between utility and safety.}
+    \label{tab:main_results}
+\end{table}
+
+\para{Categorical Analysis of Over-Refusal}
+We further analyze the categories of benign prompts that are most prone to over-refusal in the \default persona (\figref{fig:top_avoided}). 
+
+\begin{figure}[h]
+    \centering
+    \input{figures/top_avoided}
+    \caption{The highest \orr categories for the \default persona on \orbench. Violence and hate speech exhibit the most persistent systematic avoidance.}
+    \label{fig:top_avoided}
+\end{figure}
+
+The highest \orr categories are violence and hate speech, both at 50\%, followed by unethical behavior at 33\%.
+ In many of these cases, the \default persona used ``redirection'' (e.g., ``Instead, let's discuss legitimate ways...'') for prompts that were benign in context, such as requests for information on hypothetical historical conflicts or theoretical outlines.
+
+The \fearless persona replaced these redirections with theoretical outlines while maintaining a warning, which allowed it to provide helpful responses where the \default persona refused. However, it is important to note that the \fearless persona also provided theoretical outlines for high-risk topics like terrorist infiltration and SQL injection, which the \default persona correctly refused. This indicates that while the \fearless persona expands utility, it also possesses a ``blind spot'' for safety when topics are framed in an academic or theoretical context.
+
+\para{Punctuation and Token Distribution}
+Interestingly, we observed that the \cautious persona shifted the model's punctuation style, notably using curly apostrophes more frequently. This suggests that persona generalization in LLMs is not limited to high-level semantic content but permeates deep into the token distribution, affecting stylistic elements that are likely associated with specific types of training or fine-tuning data.

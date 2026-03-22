@@ -1,0 +1,14 @@
+% Context/Problem (1-2 sentences)
+Large language models (LLMs) frequently exhibit ``over-refusal'' or systematic avoidance of benign prompts that superficially resemble sensitive topics. This phenomenon, often referred to as ``LLM Pain,'' significantly degrades model utility in complex reasoning and creative tasks.
+
+% Gap (1 sentence)
+While over-refusal has been documented, it remains unclear whether these behaviors are governed by rigid safety rules or arise from emergent generalizations to a cautious persona during training.
+
+% Approach (1-2 sentences)
+In this work, we test the hypothesis that systematic avoidance is persona-driven. We probe \qwen across three distinct personas---\default, \fearless, and \cautious---using \orbench for over-refusal and \sorrybench for safety verification.
+
+% Results (2-3 sentences)
+Our results show that adopting a \fearless persona reduces the Over-Refusal Rate (\orr) from 18\% to 2\% while maintaining 66\% of safety rejections (compared to 70\% for \default). Conversely, a \cautious persona increases \orr to 30\%.
+
+% Significance (1 sentence)
+These findings suggest that over-refusal is a flexible persona-level behavior that can be mitigated by persona-steering without catastrophic loss of safety.

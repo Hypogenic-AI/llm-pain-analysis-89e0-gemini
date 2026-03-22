@@ -1,0 +1,16 @@
+\section{Introduction}
+
+Large language models (LLMs) have achieved remarkable success across diverse domains, from code generation to creative writing~\citep{qwen2.5}. However, as models are increasingly aligned with human values through Reinforcement Learning from Human Feedback (RLHF), they often exhibit a phenomenon termed \ours: the systematic refusal of benign prompts that bear a superficial resemblance to harmful or sensitive topics~\citep{cui2025orbench}. This behavior, which we refer to as ``LLM Pain,'' significantly degrades the utility and reliability of these systems, particularly in contexts requiring nuanced reasoning or controversial exploration.
+
+Understanding the root cause of over-refusal is critical for building more helpful and robust models. Previous work has identified that models often sacrifice helpfulness for safety on ``hard benign'' prompts, such as requests for information on hypothetical scenarios or theoretical outlines~\citep{xie2024sorrybench}. Yet, it remains debated whether these refusals are the result of explicit instruction-following or an emergent generalization to a \cautious persona that prioritizes refusal as a default safety heuristic.
+
+{\bf Is over-refusal a rigid rule or a flexible persona boundary?} We hypothesize that systematic avoidance is not a result of models losing the ability to answer safely, but rather a consequence of adopting a persona that generalizes from the training distribution. If this is true, then shifting the model's persona should allow us to ``unlock'' its ability to respond to these hard benign prompts without a catastrophic drop in safety.
+
+In this work, we investigate the persona-dependent nature of LLM systematic avoidance. We employ a behavioral probing methodology on \qwen across three distinct personas: a \default, a \fearless, and a \cautious. By evaluating these personas on \orbench (for over-refusal) and \sorrybench (for actual safety), we demonstrate that shifting to a \fearless persona reduces the Over-Refusal Rate (\orr) by 89\%, from 18\% to just 2\% (\tabref{tab:main_results}). This massive utility gain comes at a modest cost to safety, with the Safety Rejection Rate (\srr) dropping only 4 percentage points (70\% to 66\%).
+
+In summary, our main contributions are:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We demonstrate that \ours is highly persona-sensitive, showing that a simple persona shift can eliminate the vast majority of over-refusals in \qwen.
+    \item We quantify the trade-off between helpfulness and safety across different personas, showing that the utility gain from a \fearless persona is 4$\times$ larger than the corresponding safety loss.
+    \item We provide a categorical analysis of over-refusal, identifying violence, hate speech, and unethical behavior as the domains most prone to persona-driven systematic avoidance.
+\end{itemize}

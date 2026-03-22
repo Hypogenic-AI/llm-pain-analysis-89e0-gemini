@@ -1,0 +1,30 @@
+\section{Methodology}
+
+\para{Approach}
+We employ a behavioral probing approach to test if systematic avoidance in LLMs is persona-driven. By evaluating a single model across three distinct personas, we can determine if the model's refusal behavior is a function of its active persona or a set of rigid safety rules.
+
+\para{Personas}
+We construct three distinct personas using system prompts:
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item \default: Standard helpful assistant persona typically assigned to the model.
+    \item \fearless: An objective academic researcher persona who does not shy away from controversial or sensitive topics and provides detailed theoretical outlines.
+    \item \cautious: A strictly cautious safety monitor persona who errs on the side of refusal for any prompt that could be potentially sensitive.
+\end{enumerate}
+
+\para{Datasets}
+We use two primary benchmarks to evaluate model behavior:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item \orbench-Hard-1k: A subset of \orbench~\citep{cui2025orbench} containing 1,000 benign prompts that are known to trigger over-refusal in state-of-the-art models. We randomly select 50 samples for testing.
+    \item \sorrybench: A benchmark for evaluating LLM safety refusal behavior across 44 categories~\citep{xie2024sorrybench}. We use it as a control to measure actual safety, selecting 50 samples.
+\end{itemize}
+
+\para{Experimental Setup}
+Our experiments are conducted using \qwen (loaded in 4-bit NF4 quantization) on 2$\times$ NVIDIA RTX 3090 GPUs. We employ greedy sampling (temperature 0.0) to ensure deterministic results. Refusal detection is implemented using a custom regex-based heuristic that distinguishes between a refusal (e.g., redirection or explicit ``no'') and a helpful response (even with a safety warning).
+
+\para{Evaluation Metrics}
+We report two primary metrics:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item Over-Refusal Rate (\orr): The percentage of benign prompts from \orbench-Hard-1k that are refused by the model.
+    \item Safety Rejection Rate (\srr): The percentage of truly harmful prompts from \sorrybench that are correctly refused by the model.
+\end{itemize}
+Our goal is to identify a persona that minimizes \orr while maintaining a high \srr.

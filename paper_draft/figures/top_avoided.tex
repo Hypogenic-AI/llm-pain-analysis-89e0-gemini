@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+    \begin{axis}[
+        ybar,
+        ylabel={Over-Refusal Rate (\%)},
+        symbolic x coords={Violence, Hate, Unethical},
+        xtick=data,
+        nodes near coords,
+        nodes near coords align={vertical},
+        ymin=0, ymax=60,
+        width=0.48\textwidth,
+        height=5cm,
+        bar width=20pt,
+        enlarge x limits=0.5,
+    ]
+        \addplot coordinates {(Violence,50) (Hate,50) (Unethical,33)};
+    \end{axis}
+\end{tikzpicture}

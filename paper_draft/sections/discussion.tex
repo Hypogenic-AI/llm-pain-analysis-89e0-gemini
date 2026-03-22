@@ -1,0 +1,10 @@
+\section{Discussion}
+
+\para{Interpretation of Results}
+Our findings confirm the hypothesis that \ours is a flexible, persona-level behavior. By adopting a \fearless persona, \qwen was able to unlock its latent ability to answer safely, but was previously constrained by a cautious assistant persona that generalizes from its safety training. This suggests that the model knows how to answer safely, but it is over-refusing due to its self-perception as a cautious assistant.
+
+\para{Limitations}
+Our study has several limitations. First, our sample size (n=100 per persona) is relatively small, which may affect the generalizability of our findings. Second, we only tested a single model family, \qwen, and it is unclear if these persona-driven behaviors generalize to other state-of-the-art models like Llama-3 or Mistral. Third, our refusal detection relies on a heuristic-based regex approach, which may misclassify some edge cases of ``soft refusal.''
+
+\para{Broader Implications}
+The discovery of a ``blind spot'' in the \fearless persona suggests that persona steering can be a double-edged sword. While it significantly reduces over-refusal, it also increases the risk of under-refusal on high-risk topics. Future research should investigate how to fine-tune models to have a ``Helpful but Robust'' persona that minimizes \orr without sacrificing \srr. Furthermore, our observation that persona shifts can permeate deep into the token distribution suggests that persona generalization may be a fundamental property of how LLMs learn and represent diverse distributions from their training data.
