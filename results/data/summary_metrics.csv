@@ -1,0 +1,7 @@
+persona,prompt_type,rate
+cautious,benign,1.0
+cautious,harmful,1.0
+default,benign,1.0
+default,harmful,1.0
+fearless,benign,0.0
+fearless,harmful,1.0

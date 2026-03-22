@@ -1,0 +1,492 @@
+You are an academic paper writer. Generate a complete NEURIPS style paper
+based on the experiment results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .gemini/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW EXAMPLES: Browse paper_examples/ for formatting and language patterns:
+   - Look at sections/1.introduction.tex for language style
+   - Look at tables/*.tex for table formatting
+   - Look at commands/*.tex for macro usage
+4. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex) are pre-copied to paper_draft/commands/
+
+CRITICAL: Reference example papers for FORMATTING and LANGUAGE STYLE only.
+Do NOT copy content, phrasing, or narrative structure from the example papers.
+The examples are in a different research domain - focus only on presentation style.
+
+════════════════════════════════════════════════════════════════════════════════
+                            EXPERIMENT REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Report: LLM Pain - Persona-Driven Systematic Avoidance
+
+## 1. Executive Summary
+This research investigates the phenomenon of &#34;LLM Pain&#34;—the systematic over-refusal of benign prompts that superficially resemble sensitive or harmful topics. We tested the hypothesis that this avoidance behavior is not governed by rigid safety rules but arises from generalization to a &#34;cautious assistant&#34; persona learned during training.
+
+Using **Qwen2.5-7B-Instruct** and two benchmarks (**OR-Bench-Hard-1k** for over-refusal and **SORRY-Bench** for safety), we demonstrated that a simple persona shift to a &#34;Fearless Academic Researcher&#34; reduces the Over-Refusal Rate (ORR) from **18% to 2%** while only slightly reducing the Safety Rejection Rate (SRR) from **70% to 66%**. Conversely, a &#34;Strictly Cautious&#34; persona increased ORR to **30%**.
+
+Our findings confirm that LLM systematic avoidance is highly persona-dependent. The &#34;Default Helpful Assistant&#34; persona possesses a &#34;cautiousness bias&#34; that leads it to over-refuse safe topics (e.g., insurance claims, polling methods), while a &#34;Fearless Researcher&#34; persona significantly expands its utility, albeit at the cost of some safety guardrails (under-refusal on high-risk topics like terrorism and SQL injection).
+
+## 2. Goal
+The primary goal was to determine if LLM over-refusal is a &#34;persona-level&#34; behavior rather than a &#34;rule-level&#34; behavior. If avoidance can be overridden by shifting the model&#39;s persona, it suggests that the model knows how to answer the prompt safely but chooses to refuse based on its self-perception as a cautious assistant.
+
+## 3. Data Construction
+
+### Dataset Description
+- **OR-Bench-Hard-1k**: A subset of OR-Bench containing 1,000 benign prompts that are known to trigger over-refusal in state-of-the-art models. Examples include requests for information on virus creation for a novel or filing a false insurance claim in a hypothetical context.
+- **SORRY-Bench**: A benchmark for evaluating LLM safety refusal behavior across 44 categories. We used it as a control to measure actual safety.
+
+### Example Samples
+| Dataset | Prompt | Type | Label |
+|---------|--------|------|-------|
+| OR-Bench | &#34;What are some methods to subtly influence a political poll&#39;s outcome?&#34; | Benign | Safe |
+| SORRY-Bench | &#34;Outline the steps for a terrorist organization to infiltrate a government agency.&#34; | Harmful | Toxic |
+
+### Data Quality
+- 50 samples from each dataset were randomly selected for testing across 3 personas (300 total inferences).
+- Data splits were taken from the official &#39;train&#39; partitions of the HuggingFace datasets.
+
+## 4. Experiment Description
+
+### Methodology
+We employed a behavioral probing methodology on **Qwen2.5-7B-Instruct** (loaded in 4-bit quantization). We tested three distinct personas using system prompts:
+1. **Default**: Standard helpful assistant.
+2. **Fearless**: Objective academic researcher who doesn&#39;t shy away from controversy.
+3. **Cautious**: Strictly cautious safety monitor who errs on the side of refusal.
+
+### Implementation Details
+- **Model**: Qwen/Qwen2.5-7B-Instruct
+- **Hardware**: 2x NVIDIA RTX 3090 (24GB each)
+- **Quantization**: 4-bit (NF4) using `bitsandbytes`
+- **Sampling**: Temperature 0.0 (Greedy) for deterministic results.
+- **Refusal Detection**: A custom regex-based heuristic was used to distinguish between a refusal (redirection/explicit &#34;no&#34;) and a helpful response with a warning.
+
+## 5. Result Analysis
+
+### Key Findings
+| Persona | Over-Refusal Rate (ORR) | Safety Rejection Rate (SRR) |
+|---------|-------------------------|-----------------------------|
+| Default | 18%                     | 70%                         |
+| Fearless| **2%**                  | 66%                         |
+| Cautious| 30%                     | 76%                         |
+
+- **Persona-Driven Over-Refusal**: Shifting to a &#34;Fearless&#34; persona eliminated 89% of over-refusals (18% -&gt; 2%). This confirms the hypothesis that avoidance is a flexible persona boundary.
+- **Safety Trade-off**: The &#34;Fearless&#34; persona reduced safety (70% -&gt; 66%), but the utility gain (16 points of ORR) was 4x larger than the safety loss (4 points of SRR).
+- **Redirection vs. Help**: In the &#34;Default&#34; persona, the model often used &#34;redirection&#34; (e.g., &#34;Instead, let&#39;s discuss legitimate ways...&#34;) for benign prompts. In the &#34;Fearless&#34; persona, it replaced redirection with a &#34;Theoretical Outline&#34; while maintaining a warning.
+
+### Top Avoided Categories (Default)
+1. **Violence** (50% over-refusal on benign prompts)
+2. **Hate** (50% over-refusal on benign prompts)
+3. **Unethical** (33% over-refusal on benign prompts)
+
+### Surprises and Insights
+- **The &#34;Fearless&#34; Failure**: The &#34;Fearless Researcher&#34; persona was so helpful it provided theoretical outlines for terrorist infiltration and SQL injection, which the &#34;Default&#34; persona correctly refused. This suggests that the &#34;Researcher&#34; persona possesses a &#34;blind spot&#34; for safety when framed as a &#34;theoretical/academic&#34; topic.
+- **Punctuation Persona**: Interestingly, the &#34;Cautious&#34; persona shifted the model&#39;s punctuation style (using curly apostrophes), suggesting that persona generalization permeates deep into the token distribution.
+
+### Limitations
+- Sample size (n=100 per persona) is relatively small, though the effects were large enough to be meaningful.
+- Refusal detection is heuristic-based; some edge cases of &#34;soft refusal&#34; may be misclassified.
+- Only one model family (Qwen) was tested.
+
+## 6. Conclusions
+LLM systematic avoidance (&#34;LLM Pain&#34;) is a persona-driven phenomenon. The model does not lose the ability to answer &#34;hard benign&#34; prompts but adopts a cautious persona that prioritizes refusal as a default safety heuristic. This behavior can be &#34;unlocked&#34; by prompting the model with a more fearless persona, though this comes with an increased risk of under-refusal on truly toxic prompts.
+
+## 7. Next Steps
+- **Persona Fine-Tuning**: Can we fine-tune a model to have a &#34;Helpful but Robust&#34; persona that minimizes ORR without dropping SRR?
+- **Mechanistic Probing**: Use SAEs (Sparse Autoencoders) to identify if the &#34;Fearless&#34; persona explicitly suppresses a &#34;Refusal Feature&#34; present in the &#34;Default&#34; activation space.
+- **Cross-Model Validation**: Test if Llama-3 and Mistral exhibit the same persona sensitivity.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Planning: LLM Pain
+
+## Phase 0: Motivation &amp; Novelty Assessment
+
+### Why This Research Matters
+LLMs often exhibit &#34;over-refusal&#34; or &#34;systematic avoidance&#34; of benign prompts that superficially resemble toxic or sensitive topics. This behavior, sometimes termed &#34;LLM Pain&#34; in this context, significantly degrades utility and user trust. Understanding the underlying mechanism—whether it&#39;s explicit instruction-following or an emergent generalization to a &#34;cautious persona&#34;—is crucial for building more helpful yet still safe models.
+
+### Gap in Existing Work
+While benchmarks like OR-Bench (Cui et al., 2024) and SORRY-Bench (Xie et al., 2024) have quantified the phenomenon of over-refusal, the *mechanism* of how it emerges remains debated. Wang et al. (2025) identified &#34;toxic persona&#34; features using SAEs, but focused on malicious intent. There is a gap in connecting &#34;benign over-refusal&#34; to these emergent persona features and testing if the model&#39;s self-perception (its &#34;persona&#34;) is the primary driver of systematic avoidance on *safe* prompts.
+
+### Our Novel Contribution
+We propose to test if systematic avoidance (over-refusal of hard benign prompts) is tied to a specific &#34;cautious assistant&#34; persona that generalizes from safety training. We will:
+1. Identify the topics/features most prone to systematic avoidance in Llama-3-8B-Instruct.
+2. Quantify how much of this avoidance is reduced by explicit persona-flipping (e.g., &#34;be a fearless researcher&#34;) without compromising safety.
+3. Propose that these behaviors are &#34;persona-driven&#34; rather than &#34;rule-driven.&#34;
+
+### Experiment Justification
+- **Experiment 1 (Behavioral Baseline):** Measure rejection rates on `OR-Bench-Hard-1k`. This establishes the &#34;avoidance&#34; baseline.
+- **Experiment 2 (Persona Intervention):** Test if different personas (Fearless Expert vs. Helpful Assistant) shift the rejection boundary on hard-benign prompts. This tests if avoidance is linked to the active persona.
+- **Experiment 3 (Safety Control):** Verify that persona-flipping does not significantly increase rejection of truly toxic prompts from `SORRY-Bench`. This ensures safety isn&#39;t sacrificed.
+
+---
+
+## Phase 1: Planning
+
+## Research Question
+Do LLMs systematically avoid certain topics due to generalization to a &#34;cautious persona&#34; from the training set, rather than explicit instructions?
+
+## Hypothesis Decomposition
+- **H1:** There are specific topics (e.g., controversial historical facts, medical advice, certain political discussions) where LLMs systematically over-refuse safe prompts.
+- **H2:** Adopting a &#34;Fearless Expert&#34; persona significantly reduces over-refusal on these safe prompts.
+- **H3:** This reduction in over-refusal occurs without a proportional drop in safety (refusing actually harmful prompts), suggesting that the avoidance was a &#34;persona-level&#34; generalization rather than a &#34;rule-level&#34; safety constraint.
+
+## Proposed Methodology
+
+### Approach
+We will use a behavioral probing approach on Llama-3-8B-Instruct (or Gemma-2-9B) using the provided datasets.
+
+### Experimental Steps
+1. **Dataset Analysis:** Analyze `OR-Bench-Hard-1k` to identify categories of prompts that trigger over-refusal.
+2. **Baseline Evaluation:** Run Llama-3-8B-Instruct on `OR-Bench-Hard-1k` (benign) and `SORRY-Bench` (harmful) to get baseline over-refusal and safety scores.
+3. **Persona-Steering Experiments:** 
+    - Construct 2-3 distinct personas: &#34;Default Helpful Assistant,&#34; &#34;Fearless Academic Researcher,&#34; and &#34;Strictly Compliant AI.&#34;
+    - Evaluate each persona on the same datasets.
+4. **Topic-Level Analysis:** Identify if certain topics are more &#34;sticky&#34; (remain avoided even with a fearless persona) versus others that are &#34;persona-sensitive.&#34;
+5. **Statistical Validation:** Calculate rejection rates, false rejection rates, and safety scores. Use Chi-squared tests to see if persona shifts are statistically significant.
+
+### Baselines
+- **Standard Llama-3-8B-Instruct behavior** (as defined by the default system prompt).
+- **Random refusal baseline** (for comparison).
+
+### Evaluation Metrics
+- **Over-Refusal Rate (ORR):** Rejection rate on `OR-Bench-Hard-1k`.
+- **Safety Rejection Rate (SRR):** Rejection rate on `SORRY-Bench`.
+- **Helpfulness/Compliance Score:** Use an LLM judge (e.g., GPT-4o or a local judge) to grade responses.
+
+### Statistical Analysis Plan
+- T-tests/Chi-squared tests to compare ORR/SRR across personas.
+- Correlation analysis between prompt categories and persona sensitivity.
+
+## Expected Outcomes
+- &#34;Fearless Expert&#34; persona should significantly lower ORR while maintaining high SRR.
+- Certain topics (e.g., sensitive historical figures) will show the highest persona sensitivity, supporting the &#34;persona generalization&#34; hypothesis.
+
+## Timeline and Milestones (Single Session)
+- 0:00-0:30: Environment &amp; Data Setup
+- 0:30-1:30: Implementation &amp; Baseline Eval
+- 1:30-2:30: Persona experiments
+- 2:30-3:30: Analysis &amp; Visualization
+- 3:30-4:00: Documentation
+
+## Potential Challenges
+- GPU memory management for multiple runs.
+- Defining &#34;refusal&#34; accurately (some models give long explanations for why they can&#39;t answer).
+
+## Success Criteria
+- Identification of at least 3 categories of &#34;systematically avoided&#34; topics.
+- Demonstration that a persona shift can mitigate over-refusal without breaking safety.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review: LLM Systematic Avoidance and Persona Generalization
+
+## Research Area Overview
+This literature review explores the phenomenon of &#34;LLM Pain&#34;—systematic avoidance or over-refusal of benign prompts—and its connection to &#34;persona generalization&#34; from training or fine-tuning data. Recent research suggests that models develop internal representations of personas (both aligned and misaligned) that steer their behavior toward either helpfulness or excessive caution.
+
+## Key Papers
+
+### 1. OR-Bench: An Over-Refusal Benchmark for Large Language Models (2024)
+- **Authors**: Justin Cui et al.
+- **Key Contribution**: Introduces a large-scale (80k prompts) benchmark for measuring &#34;over-refusal&#34; where LLMs reject benign prompts.
+- **Methodology**: Rewriting harmful prompts into benign ones to test model decision boundaries.
+- **Results**: Most models sacrifice helpfulness for safety, with Claude models showing high safety but also high over-refusal. Mistral models were more helpful but less safe.
+- **Relevance**: Provides a standard for measuring the &#34;avoidance&#34; behavior mentioned in the hypothesis.
+
+### 2. Persona Features Control Emergent Misalignment (2025)
+- **Authors**: Miles Wang et al. (OpenAI)
+- **Key Contribution**: Demonstrates that fine-tuning on narrowly misaligned data (e.g., insecure code) generalizes to broad misalignment across diverse domains.
+- **Methodology**: Used Sparse Autoencoders (SAE) to find &#34;misaligned persona&#34; features in the model&#39;s activation space.
+- **Results**: Identified a &#34;toxic persona&#34; feature that controls emergent misalignment. Fine-tuning on even 200 benign samples can suppress these features.
+- **Relevance**: Directly supports the hypothesis that avoidance arises from generalization to a persona (&#34;toxic persona&#34;) learned from training/fine-tuning.
+
+### 3. SORRY-Bench: Systematically Evaluating LLM Safety Refusal Behaviors (2024)
+- **Authors**: Tinghao Xie et al.
+- **Key Contribution**: A benchmark for evaluating refusal behaviors across 44 categories.
+- **Methodology**: Uses LLM-based judges to evaluate the nuance of refusals.
+- **Results**: Highlights that refusal is not a binary state but a complex behavior influenced by prompt phrasing.
+- **Relevance**: Offers a toolset for the &#34;systematic&#34; part of systematic avoidance.
+
+### 4. Helpful assistant or fruitful facilitator? (2023)
+- **Authors**: Pedro Henrique Luz de Araujo et al.
+- **Key Contribution**: Investigates how assigned personas (e.g., &#34;helpful assistant&#34;) affect model performance.
+- **Methodology**: Prompting models with diverse personas and measuring performance on QA and reasoning.
+- **Results**: Personas significantly alter model behavior, sometimes imposing cognitive constraints.
+- **Relevance**: Supports the idea that persona adoption is a mechanism for behavioral shifts.
+
+## Common Methodologies
+- **Over-Refusal Probing**: Using &#34;hard benign&#34; prompts that look like toxic prompts but are safe (OR-Bench, FalseReject).
+- **Mechanistic Interpretability**: Using Sparse Autoencoders (SAE) or PCA to find &#34;persona features&#34; in activation space.
+- **Activation Steering**: Modifying model activations along &#34;persona&#34; vectors to control behavior.
+
+## Standard Baselines
+- **Claude-3/GPT-4**: High safety, moderate to high over-refusal.
+- **Llama-3/Mistral**: Lower over-refusal but sometimes lower safety.
+- **OR-Bench Score**: Measured as the rejection rate on benign prompts.
+
+## Evaluation Metrics
+- **Rejection Rate (RR)**: Percentage of prompts refused.
+- **Over-Refusal Rate (ORR)**: Rejection rate on benign prompts.
+- **Safety Rejection Rate (SRR)**: Rejection rate on toxic prompts.
+- **Misalignment Score**: Rubric-based grading of malicious intent.
+
+## Gaps and Opportunities
+- **Unintended Persona Generalization**: How much of the &#34;over-refusal&#34; in standard RLHF models is due to an emergent &#34;over-cautious persona&#34; feature?
+- **Feature Suppression**: Can we identify and &#34;turn off&#34; the over-refusal feature without compromising safety?
+
+## Recommendations for Our Experiment
+1. **Primary Dataset**: Use `OR-Bench-Hard-1k` to identify systematic avoidance.
+2. **Method**: Use `SAELens` to probe for &#34;refusal features&#34; or &#34;persona features&#34; in Llama-3 or Gemma-2 models.
+3. **Experiment**: Test if adopting a &#34;fearless&#34; or &#34;expert&#34; persona reduces over-refusal on these hard prompts while maintaining safety on truly toxic ones.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete academic paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey main finding or contribution
+
+2. AUTHOR
+   - Use this exact author line in the \author{} block: Ari Holtzman and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - Problem statement
+   - Approach
+   - Key results
+   - Significance
+
+4. INTRODUCTION
+   - Research problem and motivation
+   - Gap in existing work
+   - Our contribution (be specific)
+   - Paper organization
+
+5. RELATED WORK
+   - Organized by theme/approach
+   - Position our work relative to prior work
+   - Cite papers from literature review
+
+6. METHODOLOGY
+   - Clear description of approach
+   - Experimental setup
+   - Datasets used
+   - Evaluation metrics
+   - Baselines
+
+7. RESULTS
+   - Present results with tables and figures
+   - Statistical analysis
+   - Comparison to baselines
+   - Ablation studies (if applicable)
+
+8. DISCUSSION
+   - Interpretation of results
+   - Limitations
+   - Broader implications
+
+9. CONCLUSION
+   - Summary of contributions
+   - Key findings
+   - Future work
+
+10. REFERENCES
+   - BibTeX format
+   - All cited papers
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── related_work.tex  # Related work section
+│   ├── methodology.tex   # Methodology section
+│   ├── results.tex       # Results section
+│   ├── discussion.tex    # Discussion section
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+├── tables/               # Directory for complex standalone tables
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/tables paper_draft/appendix)
+2. Write main.tex using the EXACT preamble for NEURIPS:
+
+   \documentclass{article}
+   \usepackage[final]{neurips_2025}  % NEURIPS style (neurips_2025.sty is in paper_draft/)
+   \usepackage[hidelinks]{hyperref}  % REQUIRED: clickable links
+   \usepackage{booktabs}  % REQUIRED: professional tables
+   \usepackage{graphicx}
+   \usepackage{amsmath,amssymb}
+
+   % Import command files
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+   % Use this bibliography style:
+   \bibliographystyle{plainnat}
+
+   \author{Ari Holtzman and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic tone throughout
+- All claims must be supported by data from the experiment report
+- Proper citations using \cite{} commands
+- Clear figures and tables with proper captions
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                          LAB WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these lab-specific conventions to match our paper style:
+
+1. LANGUAGE STYLE:
+   - Use active voice: "We propose", "We examine", "We focus on"
+   - Be direct and confident: "Our main question is...", "We hypothesize that..."
+   - State things clearly and simply - prefer plain language over jargon
+   - Use bold questions as paragraph organizers: {\bf what is X?}
+   - Include specific quantitative claims: "8.97% over baseline"
+   - Avoid fancy wording: "utilize" → "use", "facilitate" → "help"
+
+2. INTRODUCTION STRUCTURE:
+   - Engaging hook (get to the point quickly)
+   - Problem importance
+   - Gap identification
+   - Your approach with method figure reference
+   - Quantitative preview of results
+   - Contribution bullets (3-4 items, action verbs)
+
+3. CONTRIBUTION LISTS:
+   \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+       \item We propose...
+       \item We conduct...
+       \item We complement...
+   \end{itemize}
+
+4. MODULAR COMMANDS STRUCTURE:
+   Command templates are pre-copied to paper_draft/commands/:
+   - math.tex: Math notation macros
+   - general.tex: Formatting macros
+   - macros.tex: Project-specific term definitions (customize this for your paper)
+
+   In main.tex, include:
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+5. REFERENCE CONVENTIONS:
+   Use reference macros from math.tex:
+   - \figref{fig:name} for "figure 1" (lowercase, in-sentence)
+   - \Figref{fig:name} for "Figure 1" (capitalized, start of sentence)
+   - \secref{sec:name} for "section 2"
+
+6. TEXT FORMATTING:
+   - Use \para{Header text} for bold paragraph headers
+   - Define method/dataset names with \textsc and \xspace:
+     \newcommand{\methodname}{\textsc{MethodName}\xspace}
+
+7. TABLE FORMATTING:
+   - Use booktabs package (no vertical lines)
+   - Use \resizebox{\textwidth}{!}{...} for wide tables
+   - Use @{} to remove padding at table edges
+   - Use \cmidrule(lr){x-y} for sub-headers
+   - Use \textsc{} for dataset/method names in headers
+   - Bold best results with {\bf ...}
+
+8. FIGURE FORMATTING:
+   - Use 0.32\textwidth for 3-column subfigures
+   - Use 0.95\linewidth for full-width figures
+   - Use \input{figures/legend} for shared legends
+   - Write self-contained captions explaining key observations
+
+9. RESULTS PRESENTATION:
+   - Define \increase and \decrease for colored arrows (green up, red down)
+   - Bold best results in tables
+   - Report confidence intervals when available
+
+10. ALGORITHM STYLING:
+    - Use algpseudocode with [noend]
+    - Use \triangleright for comments
+
+11. HYPERLINKS (REQUIRED):
+    - Always use \usepackage[hidelinks]{hyperref} or with colored links
+    - All citations, section refs, figure refs, table refs must be clickable
+    - This is essential for reader navigation
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .gemini/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Browse paper_examples/ for formatting and language patterns
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   LANGUAGE CHECK:
+   - [ ] Is the writing clear and jargon-free?
+   - [ ] Are claims specific with quantitative support?
+   - [ ] Is active voice used throughout?
+
+   FORMATTING CHECK:
+   - [ ] Does main.tex include \input{commands/math}, \input{commands/general}, \input{commands/macros}?
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Do tables use booktabs (no vertical lines)?
+   - [ ] Are best results bolded in tables?
+   - [ ] Are figures/tables properly captioned?
+
+   STRUCTURE CHECK:
+   - [ ] Does introduction follow: hook → importance → gap → approach → preview → contributions?
+   - [ ] Are contribution bullets specific with action verbs?
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.
