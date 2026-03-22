@@ -1,0 +1,26 @@
+idea:
+  title: LLM Pain
+  domain: nlp
+  hypothesis: 'There exist topics or features that large language models (LLMs) systematically
+    avoid, even though these were not explicitly called out during post-training;
+    these avoidance behaviors likely arise from generalization to persona from the
+    training set.
+
+    '
+  background:
+    description: 'The idea explores whether LLMs avoid certain topics or features
+      not due to explicit post-training signals, but as a result of generalization
+      from their training data. It questions what these avoided topics/features are,
+      where they originate, and suggests that their source may be the generalization
+      to persona from the training set, rather than explicit instruction.
+
+      '
+  metadata:
+    author: Ari Holtzman
+    source: IdeaHub
+    source_url: https://hypogenic.ai/ideahub/idea/wRQIHfpSH73bygjfU5rf
+    idea_id: llm_pain_20260322_062513_256c37e3
+    created_at: '2026-03-22T06:25:13.878934'
+    status: submitted
+    github_repo_name: llm-pain-analysis-89e0-gemini
+    github_repo_url: https://github.com/Hypogenic-AI/llm-pain-analysis-89e0-gemini
